@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#8a0505">
+<title>Adventskalender</title>
+<style>
+  /* Moderne Streetwear-Schrift: Inter Tight (variabel, 100-900) */
+  @font-face {
+    font-family: 'Inter Tight Variable'; font-style: normal; font-display: swap; font-weight: 100 900;
+    src: url(https://cdn.jsdelivr.net/fontsource/fonts/inter-tight:vf@5.3.0/latin-wght-normal.woff2) format('woff2-variations'),
+         url(https://cdn.jsdelivr.net/fontsource/fonts/inter-tight:vf@5.3.0/latin-wght-normal.woff2) format('woff2');
+    unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  }
+  :root { --rot:#fa0303; --rot-dunkel:#8a0505; --weiss:#fff; }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; min-height: 100vh; padding: 14px;
+    font-family: "Inter Tight Variable", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 17px; font-weight: 500;
+    color: #fff; text-align: center;
+    background: radial-gradient(ellipse at 50% 35%, #b80404 0%, #8a0505 60%, #5e0303 100%) fixed;
+  }
+
+  /* Karte wie im Vorbild: kräftiges Rot, weiche Ecken, tiefer Schatten */
+  #seite {
+    position: relative; overflow: hidden;
+    max-width: 640px; margin: 0 auto;
+    background: var(--rot); border-radius: 18px;
+    box-shadow: 0 24px 60px rgba(40,0,0,.65);
+    padding: 26px 16px 22px;
+  }
+  .inhalt-seite { position: relative; z-index: 1; }
+
+  /* Titel im Bogen über dem Würfel */
+  h1.titel { margin: 0 auto; max-width: 380px; font-size: 0; line-height: 0; }
+  h1.titel svg { display: block; width: 100%; height: auto; overflow: visible; }
+
+  /* Würfel wie im Vorbild: oben Jahr, links heutiger Tag, rechts Monat */
+  .wuerfel {
+    display: block; width: 150px; height: 150px; margin: -6px auto 6px;
+    filter: drop-shadow(0 14px 12px rgba(70,0,0,.65));
+    animation: schweben 3.2s ease-in-out infinite alternate;
+  }
+  @keyframes schweben { to { transform: translateY(-8px) rotate(2deg); } }
+  @media (prefers-reduced-motion: reduce) { .wuerfel { animation: none; } }
+
+  h1 {
+    margin: 4px 0 6px; font-size: 40px; line-height: .98; font-weight: 900;
+    text-transform: uppercase; letter-spacing: -2px;
+  }
+  .unter { margin: 0 0 14px; font-size: 12px; font-weight: 700; opacity: .95; text-transform: uppercase; letter-spacing: 1.5px; }
+  .heute { margin: 8px 0 14px; font-size: 17px; font-weight: 700; min-height: 1.3em; }
+
+  .gitter {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+    margin: 6px 0 18px;
+  }
+  @media (min-width: 520px) { .gitter { grid-template-columns: repeat(6, 1fr); } }
+
+  /* Türchen = weiche weiße Würfel */
+  .tuer {
+    font-family: inherit; position: relative; cursor: pointer;
+    aspect-ratio: 1 / 1; min-height: 64px; border: 0; padding: 0;
+    font-size: 28px; font-weight: 900; letter-spacing: -1px; color: #151515;
+    background: linear-gradient(145deg, #ffffff 0%, #efefef 50%, #cfcfcf 100%);
+    border-radius: 5%;
+    box-shadow:
+      0 10px 16px -6px rgba(70,0,0,.75),
+      inset 2px 2px 3px rgba(255,255,255,.95),
+      inset -3px -4px 8px rgba(0,0,0,.14);
+    -webkit-tap-highlight-color: transparent;
+    transition: transform .12s ease;
+  }
+  .tuer:active { transform: scale(.94); }
+  .tuer.zu {
+    cursor: not-allowed; color: rgba(255,255,255,.6);
+    background: linear-gradient(145deg, #d40000, #a50000);
+    box-shadow: inset 0 3px 8px rgba(0,0,0,.35), inset 0 -1px 2px rgba(255,255,255,.12);
+  }
+  .tuer.heute-tuer { animation: puls 1.1s ease-in-out infinite alternate; }
+  @keyframes puls {
+    to { transform: scale(1.07); box-shadow: 0 0 0 4px rgba(255,255,255,.85), 0 10px 22px -6px rgba(70,0,0,.8); }
+  }
+  .tuer svg { display: block; width: 100%; height: 100%; }
+  /* geöffnet: kleine rote Ecke oben rechts */
+  .tuer.offen::after {
+    content: ""; position: absolute; top: 0; right: 0; width: 22%; height: 22%;
+    background: var(--rot); clip-path: polygon(0 0, 100% 0, 100% 100%);
+    border-top-right-radius: 5px;
+  }
+
+  .box {
+    background: rgba(0,0,0,.18); border-radius: 14px;
+    padding: 12px 14px; font-size: 15px; line-height: 1.4; text-align: left;
+  }
+  footer { margin-top: 16px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; opacity: .85; }
+
+  /* Eiskristalle */
+  #schnee { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+  .kristall { position: absolute; top: -70px; opacity: .35; animation: fall linear infinite; will-change: transform; }
+  .kristall svg { display: block; width: 100%; height: 100%; animation: dreh linear infinite; }
+  @keyframes fall { to { transform: translateY(var(--h, 1000px)); } }
+  @keyframes dreh { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) {
+    .kristall, .kristall svg, .tuer.heute-tuer { animation: none; }
+    .kristall { top: 20px; }
+  }
+
+  [hidden] { display: none !important; }
+
+  /* Türchen-Seite: gleicher Stil wie die Startseite */
+  h1.titel { position: relative; z-index: 1; }
+  .tuerseite { position: relative; z-index: 1; text-align: center; }
+  .tuerseite .kopf { display: flex; justify-content: flex-start; margin: 14px 0 6px; }
+  .zurueck {
+    display: inline-block; padding: 11px 18px; background: rgba(255,255,255,.68); color: #151515;
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    font-weight: 800; font-size: 13px; text-transform: uppercase; letter-spacing: 2px;
+    text-decoration: none; border-radius: 8px;
+    box-shadow: 0 14px 24px -10px rgba(70,0,0,.7), inset 1px 1px 2px rgba(255,255,255,.8);
+  }
+  .zurueck:active { transform: scale(.96); }
+  /* großes Türchen mit Würfelpunkten, wie die Türchen auf der Startseite */
+  .grosstuer {
+    width: 150px; height: 150px; margin: 4px auto 14px; color: #151515;
+    background: linear-gradient(145deg, #ffffff 0%, #efefef 50%, #cfcfcf 100%);
+    border-radius: 5%;
+    box-shadow: 0 14px 22px -8px rgba(70,0,0,.8), inset 2px 2px 3px rgba(255,255,255,.95), inset -3px -4px 8px rgba(0,0,0,.14);
+    animation: schweben 3.2s ease-in-out infinite alternate;
+  }
+  .grosstuer svg { display: block; width: 100%; height: 100%; }
+  @media (prefers-reduced-motion: reduce) { .grosstuer { animation: none; } }
+  .label { font-size: 13px; font-weight: 800; letter-spacing: 4px; text-transform: uppercase; margin: 0 0 14px; }
+  /* Textfeld: halbtransparentes Weiß mit Milchglas-Effekt */
+  .textfeld {
+    position: relative; background: rgba(255,255,255,.68); color: #151515; border-radius: 8px;
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    padding: 18px 20px 24px; text-align: left;
+    box-shadow: 0 14px 24px -10px rgba(70,0,0,.7), inset 1px 1px 2px rgba(255,255,255,.8);
+  }
+  .textfeld .anf { display: block; height: 30px; font-size: 64px; line-height: 1; font-weight: 900; color: var(--rot); margin-bottom: 6px; }
+  .zitat { margin: 0; font-size: 25px; line-height: 1.06; font-weight: 900; letter-spacing: -.5px; word-spacing: 5px; text-transform: uppercase; }
+  /* Knopf: gleicher Milchglas-Hintergrund wie das Textfeld, nur das YouTube-Symbol */
+  .videoknopf {
+    display: flex; align-items: center; justify-content: center;
+    width: 100%; margin-top: 16px; padding: 18px 12px; cursor: pointer;
+    background: rgba(255,255,255,.68); color: #151515;
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    text-decoration: none; border: 0; border-radius: 8px;
+    box-shadow: 0 14px 24px -10px rgba(70,0,0,.7), inset 1px 1px 2px rgba(255,255,255,.8);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .videoknopf:active { transform: scale(.98); }
+  .ytlogo { width: 64px; height: 45px; flex: none; filter: drop-shadow(0 2px 4px rgba(0,0,0,.3)); }
+  .videohinweis { margin-top: 12px; font-size: 14px; line-height: 1.35; min-height: 1.4em; }
+</style>
+</head>
+<body>
+
+<div id="seite">
+  <div id="schnee" aria-hidden="true"></div>
+  <h1 class="titel">
+      <svg viewBox="0 0 400 100" role="img" aria-label="Adventskalender">
+        <path id="bogen" d="M30 96 Q200 -16 370 96" fill="none"/>
+        <text font-size="35" font-weight="900" letter-spacing="-0.5" fill="#fff" text-anchor="middle">
+          <textPath href="#bogen" startOffset="50%">ADVENTSKALENDER</textPath>
+        </text>
+      </svg>
+    </h1>
+  <div class="inhalt-seite">
+    <svg class="wuerfel" viewBox="0 0 200 200" role="img" aria-label="Weißer Würfel mit Jahr 26, aktuellem Tag und Monat 12">
+      <g stroke-linejoin="round" stroke-width="12">
+        <polygon points="100,26 164,63 100,100 36,63" fill="#ffffff" stroke="#ffffff"/>
+        <polygon points="36,63 100,100 100,174 36,137" fill="#e6e6e6" stroke="#e6e6e6"/>
+        <polygon points="100,100 164,63 164,137 100,174" fill="#c9c9c9" stroke="#c9c9c9"/>
+      </g>
+      <g fill="#111" font-size="58" font-weight="900" text-anchor="middle">
+        <g transform="matrix(0.64 0.37 -0.64 0.37 100 26)"><text id="z-oben" x="50" y="50" dy=".36em">26</text></g>
+        <g transform="matrix(0.64 0.37 0 0.74 36 63)"><text id="z-links" x="50" y="50" dy=".36em">24</text></g>
+        <g transform="matrix(0.64 -0.37 0 0.74 100 100)"><text id="z-rechts" x="50" y="50" dy=".36em">12</text></g>
+      </g>
+    </svg>
+    <p class="unter">24 Türchen &middot; jeden Tag ein Video</p>
+
+    <div class="heute" id="heute">&nbsp;</div>
+
+    <div class="gitter" id="gitter"></div>
+
+    <div class="box">
+      <b>So geht's:</b> Jeden Tag geht ein neues Türchen auf. Tippe drauf und schau dir das Video an.
+      Die Videos sind privat: Du musst bei YouTube mit der eingeladenen E-Mail-Adresse angemeldet sein.
+    </div>
+
+    <footer>&copy; 2026 &middot; Frohe Weihnachten!</footer>
+  </div>
+  <div class="tuerseite" id="tuerseite" hidden>
+    <div class="kopf"><a class="zurueck" href="#">&larr; Zurück</a></div>
+    <div class="grosstuer" id="ts-tuer" aria-hidden="true"></div>
+    <div class="label">Türchen <span id="ts-zahl">1</span></div>
+    <div class="textfeld">
+      <span class="anf" aria-hidden="true">&ldquo;</span>
+      <p class="zitat" id="ts-zitat"></p>
+    </div>
+    <a class="videoknopf" id="ts-knopf" href="#" target="_blank" rel="noopener" aria-label="Video ansehen">
+      <svg class="ytlogo" viewBox="0 0 48 34" aria-hidden="true"><rect width="48" height="34" rx="9" fill="#ff0000"/><polygon points="19,9 19,25 33,17" fill="#fff"/></svg>
+    </a>
+    <div class="videohinweis" id="ts-hinweis"></div>
+  </div>
+</div>
+
+<script>
+/* =====================================================
+   HIER ANPASSEN
+   - JAHR: Jahr des Kalenders
+   - TEST_TUERCHEN_1_OFFEN: true = Türchen 1 lässt sich schon jetzt öffnen (zum Testen).
+     Vor dem Verschicken auf false stellen!
+   - Pro Türchen (der Reihe nach, Türchen 1 zuerst):
+       zitat = Text im weißen Textfeld
+       id    = YouTube-Video-ID (Teil nach "v=" im Link)
+               Beispiel: https://www.youtube.com/watch?v=ABC123xyz  ->  id: "ABC123xyz"
+   ===================================================== */
+var JAHR = 2026;
+var TEST_TUERCHEN_1_OFFEN = true;
+
+var TUERCHEN = [
+  { id: "", zitat: "Der Advent ist die Zeit, in der man jeden Tag eine Kerze mehr anzündet und eine Ausrede mehr für Kekse findet." },
+  { id: "", zitat: "Hier kommt das lustige Zitat für Tag 2." },
+  { id: "", zitat: "Hier kommt das lustige Zitat für Tag 3." },
+  { id: "", zitat: "Hier kommt das lustige Zitat für Tag 4." },
+  { id: "", zitat: "Hier kommt das lustige Zitat für Tag 5." },
+  { id: "", zitat: "Hier kommt das lustige Zitat für Tag 6." },
+  { id: "", zitat: "Hier kommt das lustige Zitat für Tag 7." },
+  { id: "", zitat: "Hier kommt das lustige Zitat für Tag 8." },
+  { id: "", zitat: "Hier kommt das lustige Zitat für Tag 9." },
+  { id: "", zitat: "Hier kommt das lustige Zitat für Tag 10." },
+  { id: "", zitat: "Hier kommt das lustige Zitat für Tag 11." },
+  { id: "", zitat: "Hier kommt das lustige Zitat für Tag 12." },
+  { id: "", zitat: "Hier kommt das lustige Zitat für Tag 13." },
+  { id: "", zitat: "Hier kommt das lustige Zitat für Tag 14." },
+  { id: "", zitat: "Hier kommt das lustige Zitat für Tag 15." },
+  { id: "", zitat: "Hier kommt das lustige Zitat für Tag 16." },
+  { id: "", zitat: "Hier kommt das lustige Zitat für Tag 17." },
+  { id: "", zitat: "Hier kommt das lustige Zitat für Tag 18." },
+  { id: "", zitat: "Hier kommt das lustige Zitat für Tag 19." },
+  { id: "", zitat: "Hier kommt das lustige Zitat für Tag 20." },
+  { id: "", zitat: "Hier kommt das lustige Zitat für Tag 21." },
+  { id: "", zitat: "Hier kommt das lustige Zitat für Tag 22." },
+  { id: "", zitat: "Hier kommt das lustige Zitat für Tag 23." },
+  { id: "", zitat: "Hier kommt das lustige Zitat für Tag 24." }
+];
+
+/* ===================== ab hier nichts ändern ===================== */
+(function () {
+  var gitter = document.getElementById("gitter");
+  var seite = document.getElementById("seite");
+  var schnee = document.getElementById("schnee");
+
+  // Testmodus: Seite mit ?tag=12 aufrufen, um so zu tun, als wäre der 12. Dezember
+  var heute = new Date();
+  var tagParam = parseInt((location.search.match(/[?&]tag=(\d+)/) || [])[1], 10);
+  var heuteTag; // 0 = noch nicht Dezember, 99 = nach Dezember
+  if (tagParam >= 1 && tagParam <= 31) {
+    heuteTag = tagParam;
+  } else if (heute.getFullYear() < JAHR || (heute.getFullYear() === JAHR && heute.getMonth() < 11)) {
+    heuteTag = 0;
+  } else if (heute.getFullYear() > JAHR || heute.getMonth() > 11) {
+    heuteTag = 99;
+  } else {
+    heuteTag = heute.getDate();
+  }
+
+  var infoEl = document.getElementById("heute");
+  if (heuteTag === 0) infoEl.textContent = "Es geht bald los! Ab dem 1. Dezember gibt's Türchen.";
+  else if (heuteTag >= 24) infoEl.textContent = "Alle Türchen sind offen. Frohe Weihnachten!";
+  else infoEl.textContent = "Heute ist der " + heuteTag + ". Dezember. Ab ins Türchen!";
+
+  function gelesen(n) {
+    try { return localStorage.getItem("advent" + JAHR + "_" + n) === "1"; } catch (e) { return false; }
+  }
+  function merken(n) {
+    try { localStorage.setItem("advent" + JAHR + "_" + n, "1"); } catch (e) {}
+  }
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+
+  var kalender = document.querySelector(".inhalt-seite");
+  var tuerseite = document.getElementById("tuerseite");
+  var tsZahl = document.getElementById("ts-zahl");
+  var tsTuer = document.getElementById("ts-tuer");
+  var tsZitat = document.getElementById("ts-zitat");
+  var tsKnopf = document.getElementById("ts-knopf");
+  var tsHinweis = document.getElementById("ts-hinweis");
+
+  /* Würfelaugen: 1-6 wie auf einem echten Würfel, ab 7 gleichmäßig verteilt (Raster, Reihen zentriert) */
+  function punkte(n) {
+    var SVGNS = "http://www.w3.org/2000/svg";
+    var P = { tl: [27, 27], tr: [73, 27], ml: [27, 50], mr: [73, 50], bl: [27, 73], br: [73, 73], c: [50, 50] };
+    var wuerfel = {
+      1: ["c"], 2: ["tl", "br"], 3: ["tl", "c", "br"], 4: ["tl", "tr", "bl", "br"],
+      5: ["tl", "tr", "c", "bl", "br"], 6: ["tl", "tr", "ml", "mr", "bl", "br"]
+    };
+    var pos = [], r;
+    if (n <= 6) {
+      r = 8.5;
+      for (var a = 0; a < wuerfel[n].length; a++) pos.push(P[wuerfel[n][a]]);
+    } else {
+      var spalten = Math.ceil(Math.sqrt(n));
+      var reihen = Math.ceil(n / spalten);
+      var basis = Math.floor(n / reihen), extra = n - basis * reihen;
+      var zaehl = [], reihenfolge = [], i, j;
+      for (i = 0; i < reihen; i++) { zaehl.push(basis); reihenfolge.push(i); }
+      // mehr Punkte in die mittleren Reihen
+      reihenfolge.sort(function (x, y) { return Math.abs(x - (reihen - 1) / 2) - Math.abs(y - (reihen - 1) / 2); });
+      for (i = 0; i < extra; i++) zaehl[reihenfolge[i]]++;
+      var maxSp = Math.max.apply(null, zaehl);
+      var sx = maxSp > 1 ? 56 / (maxSp - 1) : 0;
+      var sy = reihen > 1 ? 56 / (reihen - 1) : 0;
+      r = Math.min(8.5, Math.min(sx || 99, sy || 99) * 0.36);
+      for (i = 0; i < reihen; i++) {
+        for (j = 0; j < zaehl[i]; j++) {
+          pos.push([50 + (j - (zaehl[i] - 1) / 2) * sx, 50 + (i - (reihen - 1) / 2) * sy]);
+        }
+      }
+    }
+    var svg = document.createElementNS(SVGNS, "svg");
+    svg.setAttribute("viewBox", "0 0 100 100");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("fill", "currentColor");
+    for (var k = 0; k < pos.length; k++) {
+      var c = document.createElementNS(SVGNS, "circle");
+      c.setAttribute("cx", f1(pos[k][0]));
+      c.setAttribute("cy", f1(pos[k][1]));
+      c.setAttribute("r", f1(r));
+      svg.appendChild(c);
+    }
+    return svg;
+  }
+
+  function istOffen(n) {
+    return n <= heuteTag || (TEST_TUERCHEN_1_OFFEN && n === 1);
+  }
+
+  function zeigeTuer(n) {
+    var t = TUERCHEN[n - 1];
+    merken(n);
+    tsZahl.textContent = String(n);
+    tsTuer.textContent = "";
+    tsTuer.appendChild(punkte(n));
+    tsZitat.textContent = t.zitat;
+    if (t.id) {
+      tsKnopf.setAttribute("href", "https://www.youtube.com/watch?v=" + encodeURIComponent(t.id));
+      tsHinweis.textContent = "Du musst bei YouTube mit der eingeladenen E-Mail-Adresse angemeldet sein.";
+    } else {
+      tsKnopf.setAttribute("href", "#");
+      tsHinweis.textContent = "";
+    }
+    var tuer = gitter.children[n - 1];
+    if (tuer) tuer.classList.add("offen");
+    kalender.hidden = true;
+    tuerseite.hidden = false;
+    window.scrollTo(0, 0);
+  }
+
+  function zeigeKalender() {
+    tuerseite.hidden = true;
+    kalender.hidden = false;
+  }
+
+  // Ohne Video-Link: Knopf macht nichts außer einem Hinweis
+  tsKnopf.addEventListener("click", function (e) {
+    if (tsKnopf.getAttribute("href") === "#") {
+      e.preventDefault();
+      tsHinweis.textContent = "Der YouTube-Link für dieses Türchen ist noch nicht eingetragen.";
+    }
+  });
+
+  // "Neue Seite" per Adresse: #tuer-1 öffnet Türchen 1, Zurück-Taste des Handys geht zum Kalender
+  function route() {
+    var m = location.hash.match(/^#tuer-(\d+)$/);
+    var n = m ? parseInt(m[1], 10) : 0;
+    if (n >= 1 && n <= 24 && istOffen(n)) zeigeTuer(n);
+    else zeigeKalender();
+    hoehe();
+  }
+
+  for (var i = 1; i <= 24; i++) {
+    (function (n) {
+      var b = el("button", "tuer");
+      b.type = "button";
+      b.appendChild(punkte(n));
+      if (!istOffen(n)) {
+        b.className += " zu";
+        b.setAttribute("aria-label", "Türchen " + n + " (noch zu)");
+        b.addEventListener("click", function () {
+          infoEl.textContent = "Türchen " + n + " ist noch zu. Noch ein bisschen Geduld!";
+        });
+      } else {
+        if (n === heuteTag) b.className += " heute-tuer";
+        if (gelesen(n)) b.className += " offen";
+        b.setAttribute("aria-label", "Türchen " + n + " öffnen");
+        b.addEventListener("click", function () { location.hash = "#tuer-" + n; });
+      }
+      gitter.appendChild(b);
+    })(i);
+  }
+
+  /* ================= Eiskristalle (sechszählige Symmetrie) ================= */
+  var NS = "http://www.w3.org/2000/svg";
+  var COS60 = 0.5, SIN60 = 0.8660254;
+
+  function pfad(d, extra) {
+    var p = document.createElementNS(NS, "path");
+    p.setAttribute("d", d);
+    if (extra) for (var k in extra) p.setAttribute(k, extra[k]);
+    return p;
+  }
+  function f1(x) { return Math.round(x * 10) / 10; }
+
+  // Sechseck mit Radius r (Ecken in Richtung der sechs Arme, also oben beginnend)
+  function sechseck(r) {
+    var d = "";
+    for (var i = 0; i < 6; i++) {
+      var w = (i * 60) * Math.PI / 180;
+      d += (i ? "L" : "M") + f1(r * Math.sin(w)) + " " + f1(-r * Math.cos(w));
+    }
+    return d + "Z";
+  }
+
+  // Ein Arm entlang der -y-Achse mit Seitenästen im 60°-Winkel
+  function astDendrit(zweige, zweigLaenge) {
+    var d = "M0 0L0 -46";
+    for (var i = 0; i < zweige.length; i++) {
+      var y = zweige[i];
+      var l = zweigLaenge * (46 - y) / 40;
+      var dx = l * SIN60, dy = l * COS60;
+      d += "M0 " + (-y) + "L" + f1(dx) + " " + f1(-y - dy);
+      d += "M0 " + (-y) + "L" + f1(-dx) + " " + f1(-y - dy);
+      // kleine Nebenäste auf den Seitenästen
+      if (l > 7) {
+        var mx = dx * .55, my = -y - dy * .55, s = l * .3;
+        d += "M" + f1(mx) + " " + f1(my) + "L" + f1(mx) + " " + f1(my - s);
+        d += "M" + f1(-mx) + " " + f1(my) + "L" + f1(-mx) + " " + f1(my - s);
+      }
+    }
+    return d;
+  }
+
+  function kristall(typ) {
+    var svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", "-50 -50 100 100");
+    var g = document.createElementNS(NS, "g");
+    g.setAttribute("fill", "none");
+    g.setAttribute("stroke", "#fff");
+    g.setAttribute("stroke-width", "2");
+    g.setAttribute("stroke-linecap", "round");
+    g.setAttribute("stroke-linejoin", "round");
+
+    var arm, i;
+    if (typ === 0) {
+      // Sternförmiger Dendrit (farnartig)
+      arm = astDendrit([13, 21, 29, 37], 17);
+      for (i = 0; i < 6; i++) g.appendChild(pfad(arm, { transform: "rotate(" + (i * 60) + ")" }));
+    } else if (typ === 1) {
+      // Sternplättchen: Sechseck mit Armen und Spitzenästen
+      g.appendChild(pfad(sechseck(15)));
+      arm = astDendrit([30, 38], 11) + "M0 -15L0 -46";
+      for (i = 0; i < 6; i++) g.appendChild(pfad(arm, { transform: "rotate(" + (i * 60) + ")" }));
+    } else {
+      // Sechseckiges Plättchen mit Innenmuster
+      g.appendChild(pfad(sechseck(42)));
+      g.appendChild(pfad(sechseck(27)));
+      g.appendChild(pfad(sechseck(12)));
+      var sp = "M0 -12L0 -42";
+      for (i = 0; i < 6; i++) g.appendChild(pfad(sp, { transform: "rotate(" + (i * 60) + ")" }));
+    }
+    svg.appendChild(g);
+    return svg;
+  }
+
+  /* ================= Würfel: oben Jahr, links heutiger Tag, rechts Monat ================= */
+  (function () {
+    var tag = (tagParam >= 1 && tagParam <= 31) ? tagParam : heute.getDate();
+    var o = document.getElementById("z-oben");
+    var l = document.getElementById("z-links");
+    var r = document.getElementById("z-rechts");
+    if (o) o.textContent = String(JAHR).slice(-2);
+    if (l) l.textContent = String(tag);
+    if (r) r.textContent = "12";
+  })();
+
+  var kristalle = [];
+  if (!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) {
+    for (var k = 0; k < 12; k++) {
+      var gr = 26 + Math.round(Math.random() * 26);
+      var w = el("div", "kristall");
+      w.style.width = gr + "px";
+      w.style.height = gr + "px";
+      w.style.left = Math.round(Math.random() * 94) + "%";
+      w.style.animationDuration = (11 + Math.random() * 10).toFixed(1) + "s";
+      w.style.animationDelay = (-Math.random() * 18).toFixed(1) + "s";
+      var s = kristall(k % 3);
+      s.style.animationDuration = (14 + Math.random() * 14).toFixed(1) + "s";
+      if (k % 2) s.style.animationDirection = "reverse";
+      w.appendChild(s);
+      schnee.appendChild(w);
+      kristalle.push(w);
+    }
+  }
+  function hoehe() {
+    var h = (seite.offsetHeight + 90) + "px";
+    for (var j = 0; j < kristalle.length; j++) kristalle[j].style.setProperty("--h", h);
+  }
+  hoehe();
+  window.addEventListener("resize", hoehe);
+  window.addEventListener("load", hoehe);
+  window.addEventListener("hashchange", route);
+  route();
+})();
+</script>
+</body>
+</html>
